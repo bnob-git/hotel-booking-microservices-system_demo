@@ -98,7 +98,8 @@ docker compose exec -T mongo mongosh hotel --quiet --file /dev/stdin < migration
 
 1. One booking is one document.
 2. The availability check uses the `room_stay` index (IXSCAN, 1 document examined).
-3. Revenue by room type with one `$group`; same numbers as the SQL report.
+3. Revenue by room type with one `$group`; matches the SQL report plus the booking made
+   after cutover (DELUXE is one booking / 3 nights / 390.00 higher for the Room 202 stay).
 4. Top guests by spend without calling the User Service.
 5. A new field on one booking with no schema migration.
 
