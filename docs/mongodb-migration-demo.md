@@ -30,7 +30,8 @@ docker compose --profile migration build migration
 
 Wait until `docker compose ps` shows `hotel-postgres` and `hotel-mongo` healthy, then open
 http://localhost:3000 and sign in as `admin` / `admin123` (local demo account).
-Optional: connect MongoDB Compass to `mongodb://localhost:27017/?directConnection=true`.
+Optional: connect MongoDB Compass to `mongodb://localhost:27017/?directConnection=true`
+(use your `MONGO_PORT` instead of 27017 if you set it).
 
 ## Walkthrough
 
@@ -78,7 +79,8 @@ several date windows, and the revenue report, PostgreSQL against MongoDB. Expect
 
 Refresh **Bookings** in the UI: the migrated bookings are back, same ids, rooms and guests.
 
-- Create a booking for **Room 202**, 3 nights: it is written by the MongoDB booking service.
+- **Rooms → Room 202 → Book**, 3 nights: it is written by the MongoDB booking service and
+  shows at the bottom of **Bookings**.
 - Try to book the same room on an overlapping date: rejected with "Room already booked for
   these dates", the same business rule as before.
 
