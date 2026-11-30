@@ -2,6 +2,10 @@ postgres:
   image: postgres:16
   storage: 5Gi
 
+mongo:
+  image: mongo:8.0
+  storage: 5Gi
+
 app:
   aiEnabled: false
   jwtExpirationMinutes: 60
@@ -35,7 +39,7 @@ userService:
 bookingService:
   image: booking-service:latest
   replicas: 1
-  dbUrl: jdbc:postgresql://postgres:5432/booking_db
+  mongodbUri: mongodb://mongo:27017/hotel?replicaSet=rs0
   userServiceUrl: http://user-service:8081
   kafkaBootstrapServers: kafka:9092
   serverPort: 8082

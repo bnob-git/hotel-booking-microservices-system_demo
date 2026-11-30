@@ -1,11 +1,11 @@
 package com.hotel.booking.repository;
 
 import com.hotel.booking.entity.Room;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.Optional;
 
-public interface RoomRepository extends JpaRepository<Room, Long> {
+public interface RoomRepository extends MongoRepository<Room, Long> {
 
     Optional<Room> findByName(String name);
 

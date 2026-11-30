@@ -20,6 +20,12 @@ A full-stack hotel booking application built using a microservices architecture.
 
 ![AI Assistant](docs/screenshots/ai-chat-gemini.png)
 
+## MongoDB Migration Demo
+
+The booking service has been modernised from PostgreSQL to MongoDB. See
+[docs/mongodb-migration-demo.md](docs/mongodb-migration-demo.md) for the live walkthrough:
+legacy schema, new document model, migration with verification, and cutover.
+
 ## Deployment Options
 
 This project can be deployed in three different ways:
@@ -43,7 +49,8 @@ The AI Chat Service is optional and can use either a local Ollama/Qwen3 model or
 | Apache Kafka           | Event streaming platform for asynchronous communication |
 | AI Chat Service        | AI assistant with access to system data                 |
 | Frontend               | Angular web application                                 |
-| PostgreSQL             | Persistent data storage                                 |
+| PostgreSQL             | User and audit data storage                             |
+| MongoDB                | Booking and room data storage                           |
 | AI Provider (Optional) | Ollama (local) or Google Gemini (cloud)                 |
 
 ---
@@ -236,13 +243,14 @@ Built with Angular and Angular Material.
 
 ## Database Design
 
-The system uses a PostgreSQL instance containing multiple databases:
+Each service owns its own database and is responsible for its own data:
 
-- userservice_db
-- booking_db
-- audit_db
+- userservice_db (PostgreSQL)
+- audit_db (PostgreSQL)
+- hotel (MongoDB): `rooms`, `bookings` and `counters` collections for the Booking Service
 
-Each service owns its own database and is responsible for its own data.
+The legacy PostgreSQL `booking_db` is kept as the migration source; see
+[docs/mongodb-migration-demo.md](docs/mongodb-migration-demo.md).
 
 ---
 

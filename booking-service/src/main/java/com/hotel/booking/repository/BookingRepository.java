@@ -1,14 +1,13 @@
 package com.hotel.booking.repository;
 
 import com.hotel.booking.entity.Booking;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
 
 import java.time.LocalDate;
 import java.util.List;
 
-public interface BookingRepository extends JpaRepository<Booking, Long> {
+public interface BookingRepository extends MongoRepository<Booking, Long> {
 
     // ================= FIND =================
 
@@ -28,32 +27,28 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     // ================= CHECK OVERLAPS =================
 
     // Checking for any existing booking overlaps (for CREATE)
-    @Query("""
-      SELECT COUNT(b) > 0
-      FROM Booking b
-      WHERE b.roomId = :roomId
-        AND b.checkOutDate > :checkInDate
-        AND b.checkInDate < :checkOutDate
-    """)
+    @Query(value = """
+      { 'roomId': ?0,
+        'checkOutDate': { '$gt': ?1 },
+        'checkInDate': { '$lt': ?2 } }
+    """, exists = true)
     boolean existsByRoomAndDateOverlap(
-            @Param("roomId") Long roomId,
-            @Param("checkInDate") LocalDate checkInDate,
-            @Param("checkOutDate") LocalDate checkOutDate
+            Long roomId,
+            LocalDate checkInDate,
+            LocalDate checkOutDate
     );
 
     // Checking for overlapping bookings excluding a specific booking (for UPDATE)
-    @Query("""
-      SELECT COUNT(b) > 0
-      FROM Booking b
-      WHERE b.roomId = :roomId
-        AND b.id <> :bookingId
-        AND b.checkOutDate > :checkInDate
-        AND b.checkInDate < :checkOutDate
-    """)
+    @Query(value = """
+      { 'roomId': ?0,
+        '_id': { '$ne': ?3 },
+        'checkOutDate': { '$gt': ?1 },
+        'checkInDate': { '$lt': ?2 } }
+    """, exists = true)
     boolean existsByRoomAndDateOverlapExcludingBooking(
-            @Param("roomId") Long roomId,
-            @Param("checkInDate") LocalDate checkInDate,
-            @Param("checkOutDate") LocalDate checkOutDate,
-            @Param("bookingId") Long bookingId
+            Long roomId,
+            LocalDate checkInDate,
+            LocalDate checkOutDate,
+            Long bookingId
     );
 }

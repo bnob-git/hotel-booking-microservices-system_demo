@@ -10,8 +10,49 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./migration/legacy/booking-legacy-data.sql:/docker-entrypoint-initdb.d/legacy-booking-data.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d booking_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     networks:
       - hotel-net
+
+  # Single-node replica set: enables multi-document transactions for the booking service
+  mongo:
+    image: mongo:8.0
+    container_name: hotel-mongo
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "${MONGO_PORT:-27017}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }).ok }"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+    networks:
+      - hotel-net
+
+  # PostgreSQL -> MongoDB migration of the booking data: docker compose run --rm migration [plan|run|verify|all]
+  migration:
+    build:
+      context: ./migration
+    environment:
+      PG_BOOKING_DSN: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/booking_db
+      PG_USERS_DSN: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/userservice_db
+      MONGODB_URI: mongodb://mongo:27017/hotel?replicaSet=rs0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    networks:
+      - hotel-net
+    profiles: ["migration"]
 
   kafka:
     image: apache/kafka:4.1.1
@@ -71,15 +112,16 @@ services:
     container_name: booking-service
     restart: unless-stopped
     environment:
-      DB_URL: jdbc:postgresql://postgres:5432/booking_db
-      DB_USERNAME: ${POSTGRES_USER}
-      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      MONGODB_URI: mongodb://mongo:27017/hotel?replicaSet=rs0
+      # Data arrives through the migration (docker compose run --rm migration), not a seed
+      SEED_DEMO_DATA: "false"
       JWT_SECRET: ${JWT_SECRET}
       JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES}
       USER_SERVICE_URL: http://user-service:8081
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     depends_on:
-      - postgres
+      mongo:
+        condition: service_healthy
     networks:
       - hotel-net
 
@@ -205,4 +247,5 @@ networks:
 
 volumes:
   postgres-data:
+  mongo-data:
   ollama-data:

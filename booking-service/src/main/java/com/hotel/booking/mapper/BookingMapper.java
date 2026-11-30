@@ -17,15 +17,19 @@ public class BookingMapper {
         this.roomService = roomService;
     }
 
+    /**
+     * Uses the guest and room embedded in the booking document; only falls back to
+     * the User Service / rooms collection for a booking stored without them.
+     */
     public BookingResponse toResponse(Booking booking) {
 
-        String username = userLookupService
-                .getUserById(booking.getUserId())
-                .getUsername();
+        String username = booking.getGuest() != null
+                ? booking.getGuest().getUsername()
+                : userLookupService.getUserById(booking.getUserId()).getUsername();
 
-        String roomName = roomService
-                .getRoomById(booking.getRoomId())
-                .getName();
+        String roomName = booking.getRoom() != null
+                ? booking.getRoom().getName()
+                : roomService.getRoomById(booking.getRoomId()).getName();
 
         return BookingResponse.of(
                 booking,

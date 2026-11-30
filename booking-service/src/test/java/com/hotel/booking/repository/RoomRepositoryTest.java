@@ -1,22 +1,34 @@
 package com.hotel.booking.repository;
 
 import com.hotel.booking.entity.Room;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@ActiveProfiles("test")
-@DataJpaTest
+@MongoRepositoryTest
 class RoomRepositoryTest {
 
     @Autowired
     private RoomRepository roomRepository;
+
+    @BeforeEach
+    void cleanUp() {
+        roomRepository.deleteAll();
+    }
+
+    @Test
+    void shouldAssignSequentialNumericIds() {
+        Room first = roomRepository.save(new Room("Seq A", "STANDARD", BigDecimal.TEN, true));
+        Room second = roomRepository.save(new Room("Seq B", "STANDARD", BigDecimal.TEN, true));
+
+        assertNotNull(first.getId());
+        assertEquals(first.getId() + 1, second.getId());
+    }
 
     @Test
     void shouldFindRoomByName() {
