@@ -5,7 +5,7 @@ metadata:
   name: booking-service-config
 
 data:
-  DB_URL: jdbc:postgresql://postgres:5432/booking_db
+  MONGODB_URI: mongodb://mongo:27017/hotel?replicaSet=rs0
 
   USER_SERVICE_URL: http://user-service:8081
 

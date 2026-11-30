@@ -1,0 +1,71 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: mongo
+
+spec:
+  selector:
+    app: mongo
+
+  ports:
+    - port: 27017
+      targetPort: 27017
+
+  clusterIP: None
+
+---
+apiVersion: apps/v1
+kind: StatefulSet
+
+metadata:
+  name: mongo
+
+spec:
+  serviceName: mongo
+
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: mongo
+
+  template:
+    metadata:
+      labels:
+        app: mongo
+
+    spec:
+      containers:
+        - name: mongo
+          image: mongo:8.0
+          # Single-node replica set: enables multi-document transactions for the booking service
+          args: ["--replSet", "rs0", "--bind_ip_all"]
+
+          ports:
+            - containerPort: 27017
+
+          readinessProbe:
+            exec:
+              command:
+                - mongosh
+                - --quiet
+                - --eval
+                - "try { rs.status().ok } catch (e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo-0.mongo:27017' }] }).ok }"
+            periodSeconds: 5
+            timeoutSeconds: 10
+
+          volumeMounts:
+            - name: mongo-storage
+              mountPath: /data/db
+
+  volumeClaimTemplates:
+    - metadata:
+        name: mongo-storage
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 5Gi
+

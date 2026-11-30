@@ -5,6 +5,7 @@ import com.hotel.booking.dto.AuditEventType;
 import com.hotel.booking.dto.BookingRequest;
 import com.hotel.booking.dto.BookingResponse;
 import com.hotel.booking.entity.Booking;
+import com.hotel.booking.entity.GuestSnapshot;
 import com.hotel.booking.entity.Room;
 import com.hotel.booking.kafka.AuditEventProducer;
 import com.hotel.booking.mapper.BookingMapper;
@@ -19,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.security.core.Authentication;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -93,7 +95,7 @@ public class BookingService {
 
     /**
      * Creates a new booking.
-     * Uses @Transactional to prevent race conditions (double booking).
+     * Runs in a MongoDB multi-document transaction (MongoTransactionManager).
      */
 
     @Transactional
@@ -112,10 +114,12 @@ public class BookingService {
         checkOverlap(roomId, dto.getCheckInDate(), dto.getCheckOutDate(), null);
 
         Booking booking = new Booking();
-        booking.setRoomId(roomId);
         booking.setUserId(userId);
+        booking.setGuest(new GuestSnapshot(user.getUsername()));
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
+        booking.snapshotRoom(room);
+        booking.setCreatedAt(Instant.now());
 
         Booking savedBooking = bookingRepository.save(booking);
 
@@ -169,9 +173,9 @@ public class BookingService {
 
         checkOverlap(roomId, dto.getCheckInDate(), dto.getCheckOutDate(), booking.getId());
 
-        booking.setRoomId(roomId);
         booking.setCheckInDate(dto.getCheckInDate());
         booking.setCheckOutDate(dto.getCheckOutDate());
+        booking.snapshotRoom(room);
 
         Booking updatedBooking = bookingRepository.save(booking);
 

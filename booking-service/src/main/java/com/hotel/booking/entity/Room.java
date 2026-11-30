@@ -1,20 +1,24 @@
 package com.hotel.booking.entity;
 
-import jakarta.persistence.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.Indexed;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.mapping.FieldType;
 
 import java.math.BigDecimal;
 
-@Entity
-@Table(name = "rooms")
-public class Room {
+@Document(collection = "rooms")
+public class Room implements SequencedDocument {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false)
+    @Indexed(unique = true)
     private String name;
     private String type;
+
+    @Field(targetType = FieldType.DECIMAL128)
     private BigDecimal price;
     private boolean available;
 
@@ -23,7 +27,12 @@ public class Room {
         this.name = name;
         this.type = type;
         this.price = price;
-        this. available = available;
+        this.available = available;
+    }
+
+    @Override
+    public String sequenceName() {
+        return "rooms";
     }
 
     public Long getId() {

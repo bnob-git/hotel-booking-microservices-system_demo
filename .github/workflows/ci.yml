@@ -25,6 +25,17 @@ jobs:
         working-directory: user-service
         run: ./mvnw clean package
 
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test MongoDB migration tool
+        working-directory: migration
+        run: |
+          pip install -r requirements.txt
+          python -m unittest -v
+
       - name: Build and test Booking Service
         working-directory: booking-service
         run: ./mvnw clean package

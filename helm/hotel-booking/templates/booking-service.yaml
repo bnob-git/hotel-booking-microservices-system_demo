@@ -5,7 +5,7 @@ metadata:
   name: booking-service-config
 
 data:
-  DB_URL: {{ .Values.bookingService.dbUrl | quote }}
+  MONGODB_URI: {{ .Values.bookingService.mongodbUri | quote }}
 
   USER_SERVICE_URL: {{ .Values.bookingService.userServiceUrl | quote }}
 
@@ -48,18 +48,6 @@ spec:
                 name: booking-service-config
 
           env:
-            - name: DB_USERNAME
-              valueFrom:
-                secretKeyRef:
-                  name: postgres-secret
-                  key: POSTGRES_USER
-
-            - name: DB_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: postgres-secret
-                  key: POSTGRES_PASSWORD
-
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:

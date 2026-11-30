@@ -74,6 +74,7 @@ kubectl create secret generic app-secret \
 echo "Applying Kubernetes manifests..."
 
 kubectl apply -f k8s/postgres/
+kubectl apply -f k8s/mongo/
 kubectl apply -f k8s/kafka/
 kubectl apply -f k8s/kafka-ui/
 kubectl apply -f k8s/user-service/
