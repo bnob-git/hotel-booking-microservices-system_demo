@@ -15,6 +15,23 @@ own `partnerReservationId`, so partner retries never double-book. Partner bookin
 the same `bookings` table with `channel` set to the partner, so availability is shared with
 direct bookings.
 
+## Scope: which partner API versions this targets
+
+None yet. The endpoints above are the hotel's own vendor-neutral contract plus the per-partner
+telemetry layer (`PartnerTelemetry`, `PartnerEvent`, outcome/fault classes). Real partners do not
+call this JSON API directly; a partner adapter (in-house or a channel manager) translates their
+protocol and records the same partner event for every call, in either direction:
+
+| Partner | Current API to target in its adapter | Direction |
+| --- | --- | --- |
+| Booking.com | Connectivity APIs with token auth (basic auth sunset 31 Dec 2025); reservation payloads carry no guest phone since 28 Sep 2026 | Hotel pulls reservations, pushes availability and rates |
+| Booking.com | Demand API v3.3 (v3.1 maintenance-only), only for search/demand use cases | Hotel calls Booking.com |
+| Expedia | Lodging Supply GraphQL for reservations (legacy XML still live, no published sunset) | Expedia pushes via a connectivity provider, or hotel pulls |
+| Expedia | Rapid v3, only for demand-side distribution | Hotel calls Expedia |
+
+The logging rules below are protocol-independent: an adapter maps each pull, push or webhook to
+`operation`, `outcome` and `fault` the same way, so Datadog queries do not change when adapters land.
+
 ## Was it us or them?
 
 Every call, accepted or not, produces one partner event with an `outcome` and a `fault`:
