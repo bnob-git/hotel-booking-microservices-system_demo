@@ -7,6 +7,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
@@ -18,6 +19,9 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     // Method for existence checks
     boolean existsByUserId(Long userId);
 
+
+    // Partner booking by the partner's own reservation id
+    Optional<Booking> findByChannelAndPartnerReservationId(String channel, String partnerReservationId);
 
     // All bookings for a specific room
     List<Booking> findByRoomId(Long roomId);

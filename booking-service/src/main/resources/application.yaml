@@ -41,3 +41,36 @@ jwt:
 services:
   user:
     url: ${USER_SERVICE_URL:http://localhost:8081}
+
+# Booking partners (OTAs / channel managers). A blank key disables that partner.
+partners:
+  guest-ref-pepper: ${PARTNER_GUEST_REF_PEPPER:}
+  api-keys:
+    expedia: ${PARTNER_KEY_EXPEDIA:}
+    booking_com: ${PARTNER_KEY_BOOKING_COM:}
+    agoda: ${PARTNER_KEY_AGODA:}
+    hotelbeds: ${PARTNER_KEY_HOTELBEDS:}
+
+datadog:
+  api-key: ${DD_API_KEY:}
+  site: ${DD_SITE:us5.datadoghq.com}
+  env: ${DD_ENV:demo}
+  logs:
+    enabled: ${DD_LOGS_ENABLED:false}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics
+  metrics:
+    tags:
+      service: booking-service
+      env: ${DD_ENV:demo}
+  datadog:
+    metrics:
+      export:
+        enabled: ${DD_METRICS_ENABLED:false}
+        api-key: ${DD_API_KEY:}
+        uri: https://api.${DD_SITE:us5.datadoghq.com}
+        step: ${DD_METRICS_STEP:30s}
