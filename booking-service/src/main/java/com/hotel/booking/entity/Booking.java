@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "bookings")
+@Table(name = "bookings", uniqueConstraints = @UniqueConstraint(columnNames = {"channel", "partnerReservationId"}))
 public class Booking {
 
     @Id
@@ -21,9 +21,16 @@ public class Booking {
     @Column(nullable = false)
     private Long roomId;
 
-    // Reference to User Service (NOT entity relationship)
-    @Column(nullable = false)
+    // Reference to User Service (NOT entity relationship); null for partner bookings
     private Long userId;
+
+    // DIRECT for guests booking on our site, otherwise the partner (e.g. expedia, booking_com)
+    @Column(length = 32)
+    private String channel;
+
+    // The partner's own reservation id, used for idempotency and cancellations
+    @Column(length = 64)
+    private String partnerReservationId;
 
     public Booking() {}
 
@@ -68,6 +75,22 @@ public class Booking {
 
     public void setUserId(Long userId) {
         this.userId = userId;
+    }
+
+    public String getChannel() {
+        return channel == null ? "DIRECT" : channel;
+    }
+
+    public void setChannel(String channel) {
+        this.channel = channel;
+    }
+
+    public String getPartnerReservationId() {
+        return partnerReservationId;
+    }
+
+    public void setPartnerReservationId(String partnerReservationId) {
+        this.partnerReservationId = partnerReservationId;
     }
 
     public void setId(Long id) {

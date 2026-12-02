@@ -19,6 +19,9 @@ public class BookingResponse {
     private final LocalDate checkInDate;
     private final LocalDate checkOutDate;
 
+    // DIRECT or the booking partner the reservation came from
+    private final String channel;
+
     public BookingResponse(Long id,
                            Long userId,
                            Long roomId,
@@ -26,6 +29,17 @@ public class BookingResponse {
                            String roomName,
                            LocalDate checkInDate,
                            LocalDate checkOutDate) {
+        this(id, userId, roomId, username, roomName, checkInDate, checkOutDate, "DIRECT");
+    }
+
+    public BookingResponse(Long id,
+                           Long userId,
+                           Long roomId,
+                           String username,
+                           String roomName,
+                           LocalDate checkInDate,
+                           LocalDate checkOutDate,
+                           String channel) {
         this.id = id;
         this.userId = userId;
         this.roomId = roomId;
@@ -33,6 +47,7 @@ public class BookingResponse {
         this.roomName = roomName;
         this.checkInDate = checkInDate;
         this.checkOutDate = checkOutDate;
+        this.channel = channel;
     }
 
     // Factory method (clean mapping style)
@@ -46,7 +61,8 @@ public class BookingResponse {
                 username,
                 roomName,
                 booking.getCheckInDate(),
-                booking.getCheckOutDate()
+                booking.getCheckOutDate(),
+                booking.getChannel()
         );
     }
 
@@ -78,5 +94,9 @@ public class BookingResponse {
 
     public LocalDate getCheckOutDate() {
         return checkOutDate;
+    }
+
+    public String getChannel() {
+        return channel;
     }
 }

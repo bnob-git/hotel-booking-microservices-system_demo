@@ -42,6 +42,9 @@ public class SecurityConfig {
                         // internal microservice communication
                         .requestMatchers("/api/bookings/internal/**").permitAll()
 
+                        // Booking partners authenticate with their own X-Partner-Key (PartnerAuthenticator)
+                        .requestMatchers("/api/partners/**").permitAll()
+
                         // Rooms: only ADMIN can modify rooms
                         .requestMatchers(HttpMethod.POST, "/api/rooms/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/rooms/**").hasRole("ADMIN")

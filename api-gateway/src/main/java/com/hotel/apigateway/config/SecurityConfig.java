@@ -32,6 +32,8 @@ public class SecurityConfig {
 
                         .pathMatchers("/api/auth/**").permitAll()
                         .pathMatchers("/api/rooms/**").permitAll()
+                        // Booking partners use per-partner X-Partner-Key, checked by booking-service
+                        .pathMatchers("/api/partners/**").permitAll()
 
                         .pathMatchers("/api/chat/**").hasRole("ADMIN")
 

@@ -16,3 +16,10 @@ spring:
 
 jwt:
   secret: test-only-jwt-secret-key-32-bytes-minimum
+
+partners:
+  guest-ref-pepper: test-only-pepper
+  api-keys:
+    expedia: test-expedia-key
+    booking_com: test-booking-com-key
+    agoda: ""

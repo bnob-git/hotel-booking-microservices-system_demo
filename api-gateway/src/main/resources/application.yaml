@@ -20,6 +20,10 @@ spring:
               predicates:
                 - Path=/api/bookings/**
 
+            - id: partner-service
+              uri: ${BOOKING_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/partners/**
             - id: room-service
               uri: ${BOOKING_SERVICE_URL:http://localhost:8082}
               predicates:

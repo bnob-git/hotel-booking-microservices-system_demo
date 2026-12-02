@@ -20,6 +20,13 @@ A full-stack hotel booking application built using a microservices architecture.
 
 ![AI Assistant](docs/screenshots/ai-chat-gemini.png)
 
+## Booking Partner Connections
+
+Booking partners such as Expedia and Booking.com connect through `/api/partners/{partner}/...` with
+per-partner keys. Every call emits per-partner metrics and sanitised logs (Datadog-ready) that say
+whether a failure was the partner's or ours. See [docs/partner-integrations.md](docs/partner-integrations.md),
+including what is logged for the threat model and how card and guest data stay out of logs.
+
 ## Deployment Options
 
 This project can be deployed in three different ways:
