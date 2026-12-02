@@ -105,7 +105,8 @@ def tick(base, partner, keys, anomaly, booked, stats):
             check_in = dt.date.today() + dt.timedelta(days=random.randint(1, 300))
             q = f"?roomId={random.choice(ROOM_IDS)}&checkIn={check_in}&checkOut={check_in + dt.timedelta(days=2)}"
             status, resp = call("GET", f"{url}/availability{q}", key)
-            stats[(partner, resp.get("status", str(status)))] = stats.get((partner, resp.get("status", str(status))), 0) + 1
+            label = resp.get("status") or {True: "available", False: "unavailable"}.get(resp.get("available"), str(status))
+            stats[(partner, label)] = stats.get((partner, label), 0) + 1
         else:
             mine = [b for b in booked if b["partner"] == partner]
             if mine:
